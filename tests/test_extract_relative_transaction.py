@@ -3,7 +3,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from scripts.extract.extract_relative_transaction import extract_file, extract_consistent_value, load_catalog
+from scripts.extract.extract_relative_transaction import extract_file, extract_consistent_value, load_catalog, \
+    validate_extracted_data
 
 FIXTURE_DIR = (
     Path(__file__).parent
@@ -119,3 +120,70 @@ def test_extract_without_reiwa_prefix(tmp_path):
 
     assert result["price"] == 25000
     assert result["quantity"] == 120
+
+
+def test_validate_extracted_data_success():
+    result = pd.DataFrame(
+        {
+            "date": ["2026-01", "2026-02"],
+            "price": [25000, 26000],
+            "quantity": [120, 130],
+            "source_file": ["sample1.csv", "sample2.csv"],
+        }
+    )
+
+    validate_extracted_data(
+        result=result,
+        expected_periods=["202601", "202602"],
+    )
+
+
+def test_validate_extracted_data_missing_period():
+    result = pd.DataFrame(
+        {
+            "date": ["2026-01", "2026-03"],
+            "price": [25000, 26000],
+            "quantity": [120, 130],
+            "source_file": ["sample1.csv", "sample3.csv"],
+        }
+    )
+
+    with pytest.raises(ValueError, match="Monthly periods"):
+        validate_extracted_data(
+            result=result,
+            expected_periods=["202601", "202602", "202603"],
+        )
+
+
+def test_validate_extracted_data_missing_values_mismatch():
+    result = pd.DataFrame(
+        {
+            "date": ["2026-01", "2026-02"],
+            "price": [25000, pd.NA],
+            "quantity": [120, 130],
+            "source_file": ["sample1.csv", "sample2.csv"],
+        }
+    )
+
+    with pytest.raises(ValueError, match="missing periods"):
+        validate_extracted_data(
+            result=result,
+            expected_periods=["202601", "202602"],
+        )
+
+
+def test_validate_extracted_data_negative_values():
+    result = pd.DataFrame(
+        {
+            "date": ["2026-01", "2026-02"],
+            "price": [25000, -100],
+            "quantity": [120, 130],
+            "source_file": ["sample1.csv", "sample2.csv"],
+        }
+    )
+
+    with pytest.raises(ValueError, match="Negative values"):
+        validate_extracted_data(
+            result=result,
+            expected_periods=["202601", "202602"],
+        )

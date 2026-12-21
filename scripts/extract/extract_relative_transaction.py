@@ -264,6 +264,60 @@ def extract_file(
     }
 
 
+def validate_extracted_data(
+    result: pd.DataFrame,
+    expected_periods: list[str],
+) -> None:
+    """Validate extracted monthly data."""
+
+    # 1. Check monthly continuity
+    expected_dates = pd.PeriodIndex(
+        [
+            f"{period[:4]}-{period[4:6]}"
+            for period in expected_periods
+        ],
+        freq="M",
+    )
+
+    actual_dates = pd.PeriodIndex(
+        result["date"],
+        freq="M",
+    )
+
+    if not actual_dates.equals(expected_dates):
+        raise ValueError(
+            "Monthly periods are missing or inconsistent."
+        )
+
+    # 2. Check missing value consistency
+    price_missing = result["price"].isna()
+    quantity_missing = result["quantity"].isna()
+
+    if not price_missing.equals(quantity_missing):
+        raise ValueError(
+            "Price and quantity missing periods do not match."
+        )
+
+    # 3. Check numeric values and non-negative values
+    for column in ["price", "quantity"]:
+        values = pd.to_numeric(
+            result[column],
+            errors="raise",
+        )
+
+        if not values.dropna().map(
+            lambda value: pd.notna(value) and abs(value) != float("inf")
+        ).all():
+            raise ValueError(
+                f"Invalid numeric values found in {column}."
+            )
+
+        if (values.dropna() < 0).any():
+            raise ValueError(
+                f"Negative values found in {column}."
+            )
+
+
 # ============================================================
 # Main
 # ============================================================
@@ -316,6 +370,13 @@ def main() -> None:
             ) from exc
 
     result = pd.DataFrame(results).sort_values("date").reset_index(drop=True)
+
+    validate_extracted_data(
+        result=result,
+        expected_periods=catalog["period_start"].tolist(),
+    )
+
+    print("Data quality checks: PASSED")
 
     if result["date"].duplicated().any():
         duplicates = result.loc[
