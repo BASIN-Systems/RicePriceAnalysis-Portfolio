@@ -35,5 +35,4 @@ data/processed/*
 !data/processed/.gitkeep
 
 # Generated outputs
-reports/figures/*
 !reports/figures/.gitkeep
