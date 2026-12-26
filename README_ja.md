@@ -73,6 +73,22 @@
 
 各Notebookには英語版と日本語版を用意しています。
 
+## 分析結果
+
+### 1. 米価の前年比推移
+
+![Year-over-Year Rice Price Change](reports/figures/price_trend.png)
+
+### 2. 予測モデルの精度比較（MAE）
+
+![Model Comparison - MAE](reports/figures/model_comparison.png)
+
+### 3. Random Forestの特徴量重要度
+
+![Feature Importance](reports/figures/feature_importance.png)
+
+## Project Structure
+
 ## 主な分析結果
 
 - 分析期間中、米価には大きな価格水準の変化が見られました。

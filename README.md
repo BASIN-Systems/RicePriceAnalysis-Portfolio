@@ -73,6 +73,22 @@ Four Jupyter Notebooks cover the analysis process, from data overview and price 
 
 Both English and Japanese versions are provided for each Notebook.
 
+## Analysis Results
+
+### 1. Year-over-Year Rice Price Change
+
+![Year-over-Year Rice Price Change](reports/figures/price_trend.png)
+
+### 2. Forecast Model Comparison (MAE)
+
+![Model Comparison - MAE](reports/figures/model_comparison.png)
+
+### 3. Random Forest Feature Importance
+
+![Feature Importance](reports/figures/feature_importance.png)
+
+## Project Structure
+
 ## Key Findings
 
 - Rice prices showed substantial changes in price levels during the analysis period.
