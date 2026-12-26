@@ -1,60 +1,100 @@
 # Rice Price Analysis
 
-日本国内の米価データを収集・加工し、価格推移の分析や将来予測に取り組むデータ分析プロジェクトです。
+A data analysis project focused on collecting and processing rice price data in Japan, analyzing price trends, and evaluating forecasting approaches.
 
-茨城県産コシヒカリを主な分析対象とし、公開されている統計データを活用して、米の相対取引価格や取引数量の推移を分析します。
+The primary subject of the analysis is Ibaraki-grown Koshihikari rice. The project uses publicly available statistical data to examine changes in relative transaction prices and transaction volumes.
+
+[日本語版はこちら](README_ja.md)
 
 ## Project Overview
 
-- **分析対象:** 茨城県産コシヒカリ
-- **分析テーマ:** 米価の推移、価格変動要因、将来予測
-- **価格単位:** 円 / 60kg
-- **データ期間:** 2022年9月～2026年10月（抽出パイプラインの現在の対象期間）
-- **使用言語:** Python
+- **Target:** Ibaraki-grown Koshihikari rice
+- **Analysis themes:** Rice price trends, price fluctuations, and forecasting
+- **Price unit:** JPY / 60 kg
+- **Data period:** September 2022 – October 2026 (current target period of the extraction pipeline)
+- **Language:** Python
 
-## Features
+## Main Features
 
 ### 1. Data Extraction
 
-農林水産省が公開する相対取引価格データを読み込み、指定した産地・品種の月次データを抽出します。
+The project loads publicly available relative transaction price data published by Japan's Ministry of Agriculture, Forestry and Fisheries (MAFF), and extracts monthly records for the specified production area and rice variety.
 
-主な処理内容：
+Main processing steps:
 
-- 複数のCSVファイルの読み込み
-- 年度やファイルごとに異なるヘッダー形式への対応
-- 対象産地・品種のデータ抽出
-- 価格・数量データの数値変換
-- 月次データの統合
+- Loading multiple CSV files
+- Handling differences in header formats across files and years
+- Filtering records by production area and rice variety
+- Converting price and quantity fields to numeric values
+- Consolidating monthly records
 
 ### 2. Data Quality Validation
 
-抽出したデータに対して、以下の品質チェックを実施します。
+The extracted data is checked for the following:
 
-- 対象期間の連続性
-- 価格と数量の欠損状況の整合性
-- 数値データの妥当性
-- 負数や無限値の検出
+- Continuity of the target date range
+- Consistency of missing values in price and quantity fields
+- Validity of numeric values
+- Negative values and infinite values
 
-元データで「-」と記載された値は欠損値として扱い、根拠のない数値補完は行いません。
+Values represented as `-` in the source data are treated as missing values. No unsupported numeric imputation is applied during extraction.
 
 ### 3. Data Analysis
 
-今後、抽出したデータを利用して、価格推移や変動傾向の分析を進めます。
+Four Jupyter Notebooks cover the analysis process, from data overview and price analysis to forecasting evaluation and model improvement.
+
+#### Notebook 01: Data Overview
+
+- Inspecting dataset structure and data quality
+- Calculating descriptive statistics for prices and transaction volumes
+- Visualizing time-series trends
+- Analyzing the correlation between price and transaction volume
+
+#### Notebook 02: Price Analysis
+
+- Analyzing long-term price trends and monthly changes
+- Comparing prices with the same month in the previous year
+- Examining price volatility
+- Exploring seasonality and price distributions
+
+#### Notebook 03: Forecast Evaluation
+
+- Forecasting rice prices six months ahead
+- Comparing a baseline model with Random Forest
+- Evaluating forecasts using a walk-forward approach
+- Analyzing forecast errors with MAE, RMSE, and MAPE
+
+#### Notebook 04: Forecast Improvement
+
+- Engineering additional features such as moving averages and price changes
+- Comparing Linear Regression, Ridge Regression, and Random Forest
+- Analyzing Random Forest feature importance
+- Discussing model improvements and limitations
+
+Both English and Japanese versions are provided for each Notebook.
+
+## Key Findings
+
+- Rice prices showed substantial changes in price levels during the analysis period.
+- In the initial forecasting evaluation, the simple baseline model outperformed Random Forest.
+- Additional features improved Random Forest performance, but it did not outperform the baseline model.
+- The three-month moving average price was an important feature in the Random Forest model.
+- Limited data and rapid changes in market conditions remain challenges for improving forecast accuracy.
 
 ## Project Structure
 
 ```text
 RicePriceAnalysis-Portfolio/
 ├── data/
-│   ├── raw/                       # Raw data (not included in Git)
-│   │   └── relative_transaction/  # Source CSV files (not included in Git)
-│   └── processed/                 # Processed data (not included in Git)
+│   ├── raw/                       # Source data (excluded from Git)
+│   │   └── relative_transaction/  # Downloaded CSV files (excluded from Git)
+│   └── processed/                 # Processed data (excluded from Git)
 ├── metadata/
 │   ├── data_catalog.csv           # Data file catalog
 │   └── data_sources.md            # Data source information
-├── notebooks/                     # Analysis notebooks
+├── notebooks/                     # Analysis Notebooks (English and Japanese)
 ├── reports/
-│   └── figures/                   # Generated figures
+│   └── figures/                   # Analysis charts and figures
 ├── scripts/
 │   ├── extract/                   # Data extraction scripts
 │   └── transform/                 # Data transformation scripts
@@ -63,13 +103,13 @@ RicePriceAnalysis-Portfolio/
 │   ├── data/                      # Data processing modules
 │   └── visualization/             # Visualization modules
 ├── tests/
-│   └── fixtures/                  # Test data
+│   └── fixtures/                  # Test fixtures
 └── requirements.txt
 ```
 
 ## Requirements
 
-- Python 3.14.6 (tested)
+- **Python:** 3.14.6 (tested)
 - pandas
 - NumPy
 - Matplotlib
@@ -82,21 +122,23 @@ RicePriceAnalysis-Portfolio/
 
 ## Setup
 
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/BASIN-Systems/RicePriceAnalysis-Portfolio.git
 cd RicePriceAnalysis-Portfolio
 ```
 
-Create and activate a virtual environment:
+### 2. Create and activate a virtual environment
+
+On Windows PowerShell:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -104,67 +146,87 @@ pip install -r requirements.txt
 
 ## Data Preparation
 
-Raw data is not included in this repository.
+Source data is not included in this repository.
 
-Download the required source data from the official data providers and place the CSV files in the following directory:
+Download the required CSV files from the relevant data providers and place them in:
 
 ```text
 data/raw/relative_transaction/
 ```
 
-The file names and target periods must correspond to the entries in `metadata/data_catalog.csv`.
+Make sure the file names and target periods match the entries in `metadata/data_catalog.csv`.
 
-Refer to [metadata/data_sources.md](metadata/data_sources.md) for source information.
+For details about data sources and usage considerations, see [metadata/data_sources.md](metadata/data_sources.md).
 
 ## Usage
 
-Run the relative transaction data extraction script:
+### Data extraction
+
+Run the relative transaction price data extraction script:
 
 ```bash
 python scripts/extract/extract_relative_transaction.py
 ```
 
-The script reads the catalog and raw CSV files, extracts the target data, performs data quality validation, and generates:
+The script reads the catalog and source CSV files, extracts the target records, performs data quality validation, and generates:
 
 ```text
 data/processed/relative_transaction.csv
 ```
 
-Optional command-line arguments:
+To see the available command-line arguments:
 
 ```bash
 python scripts/extract/extract_relative_transaction.py --help
 ```
 
+### Analysis Notebooks
+
+After preparing the data, launch Jupyter Notebook and run the Notebooks in the `notebooks/` directory.
+
+```bash
+jupyter notebook
+```
+
+The recommended execution order is:
+
+1. `01_data_overview.ipynb`: Data overview
+2. `02_price_analysis.ipynb`: Price analysis
+3. `03_forecast_evaluation.ipynb`: Forecast evaluation
+4. `04_forecast_improvement.ipynb`: Forecast improvement
+
+Japanese versions have the `_ja` suffix in their file names.
+
 ## Testing
 
-Run the test suite:
+Run the test suite with:
 
 ```bash
 python -m pytest -v
 ```
 
-The tests cover data extraction, catalog validation, duplicate-column handling, and data quality validation.
+The tests cover data extraction, catalog validation, handling of duplicate columns, and data quality validation.
 
 ## Data Sources
 
-The project uses publicly available statistical data, primarily from the following sources:
+This project primarily uses the following public statistical data and information sources:
 
-- [Ministry of Agriculture, Forestry and Fisheries of Japan (MAFF)](https://www.maff.go.jp/)
-- [DoJima Exchange](https://www.odex.co.jp/data/historical-data/index.html)
+- [Ministry of Agriculture, Forestry and Fisheries (MAFF)](https://www.maff.go.jp/)
+- [Dojima Exchange](https://www.odex.co.jp/data/historical-data/index.html)
 
-See [metadata/data_sources.md](metadata/data_sources.md) for details.
+For details, see [metadata/data_sources.md](metadata/data_sources.md).
 
 ## Notes
 
 - Raw and processed data files are excluded from Git.
-- Data redistribution and usage conditions must be confirmed with each data provider.
-- No client-specific information or deliverables are included in this repository.
+- Check the terms and conditions of each data provider before redistributing or reusing data.
+- This repository does not contain client-specific information or client deliverables.
+- Forecasts are experimental evaluations based on a limited number of observations and should not be interpreted as guarantees of future prices.
 
 ## Author
 
 **BASIN Systems**
 
-Python-based business application development, data processing, and data analysis.
+Focused on Python-based business application development, data processing, and data analysis.
 
 GitHub: [BASIN-Systems](https://github.com/BASIN-Systems)
